@@ -150,14 +150,14 @@ export function applyStockUpdates(file: StockFile, updates: ({ slug: string } & 
 export async function decrementOnShip(items: { name: string; qty: number }[]): Promise<void> {
   if (!inventoryConfigured()) return;
   const file = await readStock();
-  const updates: ({ slug: string } & Partial<StockRecord>)[] = [];
+  let next = file;
   for (const it of items) {
     const p = PRODUCTS.find((x) => x.name === it.name);
     if (!p) continue;
-    const cur = { ...EMPTY, ...(file[p.slug] ?? {}) };
-    updates.push({ slug: p.slug, onHand: Math.max(0, cur.onHand - it.qty) });
+    const cur = { ...EMPTY, ...(next[p.slug] ?? {}) };
+    next = applyStockUpdates(next, [{ slug: p.slug, onHand: Math.max(0, cur.onHand - it.qty) }]);
   }
-  if (updates.length) await writeStock(applyStockUpdates(file, updates));
+  if (next !== file) await writeStock(next);
 }
 
 /** Units sitting in paid-but-unshipped orders, per product slug. */

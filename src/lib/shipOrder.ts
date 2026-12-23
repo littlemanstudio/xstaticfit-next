@@ -13,8 +13,8 @@ export type SessionLite = {
 
 export type OutgoingEmail = {
   to: string;
-  bcc: string;
-  replyTo: string;
+  bcc?: string;
+  replyTo?: string;
   subject: string;
   text: string;
   html: string;

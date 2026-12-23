@@ -4,7 +4,7 @@ export const ORDERS_FROM = "Xstatic Fit <orders@xstaticfit.com>";
 export const OWNER_EMAIL = process.env.CONTACT_TO_EMAIL ?? "xstaticfit@gmail.com";
 
 /** Sends through Resend using the same sender and key as the order emails. */
-export async function sendViaResend(msg: OutgoingEmail): Promise<{ ok: boolean; detail?: string }> {
+export async function sendViaResend(msg: OutgoingEmail): Promise<{ ok: boolean; status?: number; detail?: string }> {
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey) return { ok: false, detail: "RESEND_API_KEY is not set" };
 
@@ -27,6 +27,6 @@ export async function sendViaResend(msg: OutgoingEmail): Promise<{ ok: boolean; 
       html: msg.html,
     }),
   });
-  if (!res.ok) return { ok: false, detail: `Resend ${res.status}: ${await res.text()}` };
+  if (!res.ok) return { ok: false, status: res.status, detail: `Resend ${res.status}: ${await res.text()}` };
   return { ok: true };
 }

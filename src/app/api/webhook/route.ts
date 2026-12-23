@@ -2,6 +2,8 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { renderOrderHtml, type OrderEmail } from "@/lib/orderEmail";
 import { sendCapiEvent } from "@/lib/meta/capi";
+import { OWNER_EMAIL, sendViaResend } from "@/lib/sendEmail";
+import type { OutgoingEmail } from "@/lib/shipOrder";
 import { languageFor, subscribeEmail, trackEvent } from "@/lib/klaviyo";
 
 type Address = {
@@ -15,36 +17,10 @@ type Address = {
 
 type ShippingDetails = { name?: string | null; address?: Address | null };
 
-const ORDERS_FROM = "Xstatic Fit <orders@xstaticfit.com>";
-const OWNER_EMAIL = process.env.CONTACT_TO_EMAIL ?? "xstaticfit@gmail.com";
-
-async function sendOrderEmail(opts: {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  replyTo?: string;
-  bcc?: string;
-}) {
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) {
-    console.log("Order email skipped (RESEND_API_KEY not set):", opts.subject);
-    return;
-  }
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: ORDERS_FROM,
-      to: opts.to,
-      reply_to: opts.replyTo,
-      bcc: opts.bcc,
-      subject: opts.subject,
-      text: opts.text,
-      html: opts.html,
-    }),
-  });
-  if (!res.ok) console.error("Order email failed:", opts.to, res.status, await res.text());
+async function sendOrderEmail(msg: OutgoingEmail) {
+  const sent = await sendViaResend(msg).catch((err) => ({ ok: false, status: undefined, detail: String(err) }));
+  if (!sent.ok) console.error("Order email failed:", msg.idempotencyKey, sent.detail);
+  return sent;
 }
 
 export async function POST(request: NextRequest) {
@@ -190,7 +166,8 @@ export async function POST(request: NextRequest) {
       `Stripe: ${order.stripeUrl}`,
     ].join("\n");
 
-    await sendOrderEmail({
+    const ownerSent = await sendOrderEmail({
+      idempotencyKey: `order-owner-${session.id}`,
       to: OWNER_EMAIL,
       subject: `New order $${total} - ${name}`,
       text,
@@ -198,6 +175,7 @@ export async function POST(request: NextRequest) {
       replyTo: email === "none" ? undefined : email,
     });
 
+    let retry = !ownerSent.ok;
     if (email !== "none") {
       const customerText = [
         "Your Xstatic Fit order is confirmed.",
@@ -214,7 +192,8 @@ export async function POST(request: NextRequest) {
         "If anything looks off, just reply to this email.",
       ].join("\n");
 
-      await sendOrderEmail({
+      const customerSent = await sendOrderEmail({
+        idempotencyKey: `order-customer-${session.id}`,
         to: email,
         subject: "Your Xstatic Fit order is confirmed",
         text: customerText,
@@ -222,7 +201,11 @@ export async function POST(request: NextRequest) {
         replyTo: OWNER_EMAIL,
         bcc: OWNER_EMAIL,
       });
+      // 422 means Resend rejected the address itself, so sending again cannot work.
+      retry ||= !customerSent.ok && customerSent.status !== 422;
     }
+    // An error status makes Stripe redeliver the event. The idempotency keys stop double emails.
+    if (retry) return NextResponse.json({ error: "Order email failed" }, { status: 500 });
   }
 
   // Abandoned checkout: only people who typed their email and ticked the marketing opt-in

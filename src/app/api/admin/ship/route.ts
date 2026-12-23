@@ -71,14 +71,17 @@ export async function POST(request: NextRequest) {
   if (!result.ok) {
     return NextResponse.json({ error: result.error, detail: result.detail }, { status: result.status });
   }
-  // First shipment only: take the shipped units out of stock. Best effort, never blocks the shipped email.
-  if (!body.force) {
+  // First shipment only. If saving the shipped status failed, the order will be shipped again, so stock waits for that.
+  if (!body.force && !result.warning) {
     try {
       const full = await stripe.checkout.sessions.retrieve(body.sessionId, { expand: ["line_items"] });
       await decrementOnShip(
         (full.line_items?.data ?? []).map((li) => ({ name: li.description ?? "", qty: li.quantity ?? 1 }))
       );
-    } catch {}
+    } catch (err) {
+      console.error("Stock update failed:", body.sessionId, err);
+      result.warning = "Email sent, but the stock count was not updated. Fix it by hand in Inventory.";
+    }
   }
   return NextResponse.json(result);
 }

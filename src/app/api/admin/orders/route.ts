@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const orders: ReturnType<typeof fromStripeSession>[] = [];
   let scanned = 0;
   let truncated = false;
-  for await (const s of stripe.checkout.sessions.list({ limit: 100, expand: ["data.line_items"] })) {
+  for await (const s of stripe.checkout.sessions.list({ limit: 100, status: "complete", expand: ["data.line_items"] })) {
     if (++scanned > MAX) {
       truncated = true;
       break;
