@@ -101,9 +101,9 @@ function PanelBody({ order, onClose, onShipped }: { order: AdminOrder; onClose: 
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (res.ok) {
-      setResult({ ok: true, text: data.warning ?? `Sent to ${data.emailedTo}` });
+      setResult({ ok: !data.warning, text: data.warning ?? `Sent to ${data.emailedTo}` });
       setTracking("");
-      setTimeout(onShipped, 1100);
+      if (!data.warning) setTimeout(onShipped, 1100);
     } else {
       setResult({ ok: false, text: `${data.error ?? "Failed"}${data.detail ? `: ${data.detail}` : ""}` });
     }

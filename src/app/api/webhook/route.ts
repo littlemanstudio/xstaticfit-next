@@ -201,8 +201,8 @@ export async function POST(request: NextRequest) {
         replyTo: OWNER_EMAIL,
         bcc: OWNER_EMAIL,
       });
-      // 422 means Resend rejected the address itself, so sending again cannot work.
-      retry ||= !customerSent.ok && customerSent.status !== 422;
+      // 400 and 422 mean Resend rejected the request itself, such as a bad address, so sending again cannot work.
+      retry ||= !customerSent.ok && customerSent.status !== 400 && customerSent.status !== 422;
     }
     // An error status makes Stripe redeliver the event. The idempotency keys stop double emails.
     if (retry) return NextResponse.json({ error: "Order email failed" }, { status: 500 });

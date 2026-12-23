@@ -12,6 +12,7 @@ const session = {
   amount_total: 8000,
   currency: "usd",
   payment_intent: "pi_1",
+  payment_status: "paid",
   metadata: {},
   customer_details: { name: "Ana", email: "ana@example.com" },
   line_items: { data: [{ quantity: 2, description: "Grips" }] },
@@ -23,6 +24,7 @@ mock.module("next/server", {
 const stripe = new Stripe("sk_test_x");
 stripe.checkout.sessions.retrieve = (async () => session) as never;
 mock.module("./stripe", { namedExports: { getStripe: () => stripe } });
+mock.module("./adminAuth", { namedExports: { ADMIN_COOKIE: "a", verifyAdminToken: () => true } });
 
 type Sent = { key: string | null; to: string };
 
@@ -54,7 +56,9 @@ test("a failed order email asks Stripe to retry, and still tries the other email
 });
 
 test("a rejected customer address does not retry forever", async () => {
-  assert.equal((await deliver((to) => (to === "ana@example.com" ? 422 : 200))).status, 200);
+  for (const code of [400, 422]) {
+    assert.equal((await deliver((to) => (to === "ana@example.com" ? code : 200))).status, 200);
+  }
 });
 
 test("two lines of the same product both leave stock", async () => {
@@ -66,4 +70,34 @@ test("two lines of the same product both leave stock", async () => {
   const name = getProduct("xstatic-carbon-grips")!.name;
   await decrementOnShip([{ name, qty: 2 }, { name, qty: 3 }]);
   assert.equal(saved, "xstatic-carbon-grips=5,1,0,5");
+});
+
+async function ship(fail: "status" | "stock" | null) {
+  let stockWrites = 0;
+  const { getProduct } = await import("./products");
+  session.line_items.data[0].description = getProduct("xstatic-carbon-grips")!.name;
+  mock.method(globalThis, "fetch", async () => new Response("{}"));
+  stripe.checkout.sessions.update = (async () => {
+    if (fail === "status") throw new Error("down");
+  }) as never;
+  stripe.products.list = (() => [{ id: "prod_1", metadata: { xf_inventory: "1", data: "xstatic-carbon-grips=10,0,0,5" } }]) as never;
+  stripe.products.update = (async () => {
+    if (fail === "stock") throw new Error("down");
+    stockWrites++;
+  }) as never;
+  const { POST } = await import("../app/api/admin/ship/route");
+  const res = await POST({
+    cookies: { get: () => undefined },
+    json: async () => ({ sessionId: session.id, tracking: "9400111899223197428490" }),
+  } as never);
+  return { status: res.status, stockWrites, body: await res.json() };
+}
+
+test("shipping takes stock once and warns when a save fails", async () => {
+  const fine = await ship(null);
+  assert.deepEqual([fine.status, fine.stockWrites, fine.body.warning], [200, 1, undefined]);
+  const unsaved = await ship("status");
+  assert.equal(unsaved.stockWrites, 0);
+  assert.match(unsaved.body.warning, /shipped status/);
+  assert.match((await ship("stock")).body.warning, /stock count was not updated/);
 });
