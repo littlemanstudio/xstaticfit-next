@@ -8,6 +8,7 @@ import TopBanner from "@/components/TopBanner";
 import SmoothScroll from "@/components/SmoothScroll";
 import MetaPixel from "@/components/MetaPixel";
 import AdChrome, { isAdLanding } from "@/components/funnel/AdChrome";
+import SkipLink from "@/components/SkipLink";
 
 /** The storefront shell. The private /admin area brings its own shell, so none of this renders there. */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -16,11 +17,12 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   if (isAdLanding(pathname)) return <AdChrome>{children}</AdChrome>;
   return (
     <>
+      <SkipLink />
       <SmoothScroll />
       <TopBanner />
       <Header />
       <CartDrawer />
-      <main className="flex-1">{children}</main>
+      <main id="contenido" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <Footer />
       <MetaPixel />
     </>

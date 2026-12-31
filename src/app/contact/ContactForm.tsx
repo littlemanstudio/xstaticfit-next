@@ -144,6 +144,7 @@ export default function ContactForm() {
                   }
                 }}
                 aria-describedby="contact-step-note"
+                aria-invalid={!!problem}
                 rows={4}
                 className={fieldClass}
               />
@@ -158,6 +159,7 @@ export default function ContactForm() {
                 inputMode={key === "email" ? "email" : "text"}
                 autoComplete={key === "email" ? "email" : "name"}
                 aria-describedby="contact-step-note"
+                aria-invalid={!!problem}
                 className={fieldClass}
               />
             )}
@@ -195,9 +197,9 @@ export default function ContactForm() {
           </div>
         </>
       )}
-      {status === "ok" && <p className="text-sm text-accent">Thank you! Your message has been received.</p>}
+      {status === "ok" && <p role="status" className="text-sm text-accent">Thank you! Your message has been received.</p>}
       {status === "error" && (
-        <p className="text-sm text-red-500">Something went wrong. Email us directly at contact@xstaticfit.com.</p>
+        <p role="alert" className="text-sm text-red-400">Something went wrong. Email us directly at contact@xstaticfit.com.</p>
       )}
     </form>
   );

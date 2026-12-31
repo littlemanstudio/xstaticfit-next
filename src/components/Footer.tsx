@@ -78,6 +78,13 @@ export default function Footer() {
           <CookieChoicesLink />
         </div>
       </div>
+      <p className="px-6 pb-6 text-xs text-white/60 md:px-10">
+        If any part of this store does not work with your screen reader, keyboard or larger text, write to{" "}
+        <a href="mailto:contact@xstaticfit.com" className="underline underline-offset-4">
+          contact@xstaticfit.com
+        </a>{" "}
+        and we will help you order.
+      </p>
     </footer>
   );
 }

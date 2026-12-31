@@ -48,10 +48,13 @@ export default function Newsletter({
           name="email"
           type="email"
           required
+          autoComplete="email"
+          aria-label="Email address"
+          aria-invalid={status === "error"}
           placeholder="your email address"
-          className={`w-full border px-4 py-3 text-sm outline-none ${
+          className={`w-full border px-4 py-3 text-sm outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent ${
             isLight
-              ? "border-line bg-white text-ink placeholder:text-ink/40"
+              ? "border-line bg-white text-ink placeholder:text-ink/70"
               : "border-white/20 bg-transparent text-white placeholder:text-white/60"
           }`}
         />
@@ -62,14 +65,14 @@ export default function Newsletter({
           {status === "sending" ? "..." : cta}
         </button>
       </form>
-      <p className={`mt-2 text-[11px] leading-snug ${isLight ? "text-ink/50" : "text-white/60"}`}>
+      <p className={`mt-2 text-[11px] leading-snug ${isLight ? "text-ink/70" : "text-white/60"}`}>
         By joining you agree to get marketing emails from Xstatic Fit. Unsubscribe anytime.
       </p>
       {status === "ok" && (
-        <p className="mt-2 text-xs text-accent">You are in. Check your inbox for your welcome email.</p>
+        <p role="status" className="mt-2 text-xs text-accent">You are in. Check your inbox for your welcome email.</p>
       )}
       {status === "error" && (
-        <p className="mt-2 text-xs text-red-400">Something went wrong. Check your email and try again.</p>
+        <p role="alert" className="mt-2 text-xs text-red-400">Something went wrong. Check your email and try again.</p>
       )}
     </div>
   );

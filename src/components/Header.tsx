@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCart, useHasHydrated } from "@/store/cart";
 import { EASE } from "@/lib/motion";
+import { useDialog } from "@/lib/useDialog";
 import RollingText from "./RollingText";
 import Magnetic from "./Magnetic";
 
@@ -95,6 +96,7 @@ export default function Header() {
             onClick={() => setMenuOpen(true)}
             className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[4px] hover:text-accent sm:gap-3 lg:hidden"
             aria-label="Open menu"
+            aria-expanded={menuOpen}
           >
             <span className="hidden sm:inline">Menu</span>
             <span className="relative flex h-3 w-4 shrink-0 flex-col justify-between">
@@ -138,14 +140,20 @@ export default function Header() {
 
 function MobileMenu({ onClose }: { onClose: () => void }) {
   const [hovered, setHovered] = useState<number | null>(null);
+  const box = useDialog(true, onClose);
 
   return (
     <motion.div
+      ref={box}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      tabIndex={-1}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.35, ease: EASE }}
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink text-white"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink text-white outline-none"
     >
       <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between px-4 py-3 sm:px-6 sm:py-4 md:px-10">
         <div className="flex items-center gap-2">
@@ -156,7 +164,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           whileHover={{ rotate: 90 }}
           transition={{ duration: 0.4, ease: EASE }}
-          className="relative flex h-8 w-8 shrink-0 items-center justify-center"
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center"
           aria-label="Close menu"
         >
           <span className="absolute h-[1.5px] w-5 rotate-45 bg-white" />

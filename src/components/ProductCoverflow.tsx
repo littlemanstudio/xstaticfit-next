@@ -46,6 +46,7 @@ export default function ProductCoverflow({
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const touchStartX = useRef(0);
   const total = products.length;
 
@@ -53,10 +54,14 @@ export default function ProductCoverflow({
   const prevSlide = useCallback(() => setCurrentIndex((p) => (p - 1 + total) % total), [total]);
 
   useEffect(() => {
-    if (!autoplay || isHovered || total <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStopped(true);
+  }, []);
+
+  useEffect(() => {
+    if (!autoplay || stopped || isHovered || total <= 1) return;
     const interval = setInterval(nextSlide, autoplayDelay);
     return () => clearInterval(interval);
-  }, [autoplay, autoplayDelay, isHovered, nextSlide, total]);
+  }, [autoplay, autoplayDelay, isHovered, stopped, nextSlide, total]);
 
   function handleTouchStart(e: React.TouchEvent) {
     touchStartX.current = e.touches[0].clientX;
@@ -155,6 +160,7 @@ export default function ProductCoverflow({
                 <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/40 via-black/10 to-black/95" />
 
                 <div
+                  inert={!isCenter}
                   className="relative z-20 flex h-full w-full flex-col justify-between px-5 py-6 text-center transition-all duration-500"
                   style={{
                     opacity: isCenter ? 1 : 0,
@@ -211,6 +217,11 @@ export default function ProductCoverflow({
         </button>
 
         <div className="z-30 flex items-center justify-center">
+          {autoplay && total > 1 && (
+            <button type="button" onClick={() => setStopped(!stopped)} aria-label={stopped ? "Resume slideshow" : "Pause slideshow"} className="mr-2 grid h-11 w-11 place-items-center text-white hover:text-accent">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={stopped ? "M4 2l10 6-10 6z" : "M3 2h3.5v12H3zM9.5 2H13v12H9.5z"} /></svg>
+            </button>
+          )}
           {products.map((p, idx) => (
             <button
               key={p.slug}

@@ -29,7 +29,7 @@ export default function OfferPage({ offerId, lang }: { offerId: OfferId; lang: L
       {/* Above the fold: photo, promise, buy box */}
       <section className="mx-auto grid max-w-[1200px] gap-6 px-0 pb-10 md:grid-cols-2 md:gap-12 md:px-6 md:py-10">
         <div className="md:sticky md:top-20 md:self-start">
-          <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden">
+          <ul tabIndex={0} aria-label={lang === "es" ? "Fotos del producto" : "Product photos"} className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden">
             {offer.gallery.map((g, i) => (
               <li key={g.src} className="aspect-[4/5] w-[72%] shrink-0 snap-center overflow-hidden bg-white md:w-[calc(50%-4px)] md:first:w-full md:first:basis-full">
                 <Image

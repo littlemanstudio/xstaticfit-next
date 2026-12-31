@@ -75,7 +75,7 @@ export const PRODUCTS: Product[] = [
       "Turn any room into a gym. Our adjustable pull-up bar extends to fit most door frames or wall spaces. This means no screws, no damage. Built with heavy-duty materials and rated by the manufacturer to hold up to 330 lbs, it's the ultimate tool for full upper-body training at home, anytime. Measurements: 72-110cm",
     metaTitle: "Xstatic Adjustable Door Pull-Up Bar, 330 lbs",
     metaDescription:
-      "Heavy-duty adjustable door pull-up bar, no screws required. Rated by the manufacturer for up to 330 lbs and turns any doorway into a full upper-body training gym at home today.",
+      "Heavy-duty adjustable door pull-up bar, no screws required. Rated by the manufacturer for up to 330 lbs. Train your upper body in any doorway at home.",
     variantLabel: "Select Width",
     variants: ["72-110 cm"],
   },

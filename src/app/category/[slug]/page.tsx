@@ -40,7 +40,7 @@ export async function generateMetadata(props: PageProps<"/category/[slug]">): Pr
   return {
     title,
     description,
-    openGraph: { title, description },
+    openGraph: { title, description, images: ["/images/hero.jpg"] },
     twitter: { title, description },
     alternates: { canonical: `/category/${slug}` },
   };

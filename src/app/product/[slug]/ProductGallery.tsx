@@ -32,7 +32,7 @@ export default function ProductGallery({
             transition={{ duration: 0.35, ease: "easeOut" }}
             className="absolute inset-0"
           >
-            <Image src={images[active]} alt={name} fill priority className="object-cover" />
+            <Image src={images[active]} alt={name} fill priority fetchPriority="high" className="object-cover" />
           </motion.div>
         </AnimatePresence>
       </div>

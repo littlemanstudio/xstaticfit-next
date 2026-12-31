@@ -8,7 +8,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  openGraph: { title: TITLE, description: DESCRIPTION },
+  openGraph: { title: TITLE, description: DESCRIPTION, images: ["/images/hero.jpg"] },
   twitter: { title: TITLE, description: DESCRIPTION },
   alternates: { canonical: "/shipping" },
 };

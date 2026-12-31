@@ -7,6 +7,7 @@ import { BUNDLE_PERCENT_OFF, BUNDLE_SLUGS, cartTotals } from "@/lib/bundle";
 import { startCheckout } from "@/lib/checkoutClient";
 import { PRODUCT_COPY } from "@/lib/funnel";
 import { useLang } from "@/lib/lang";
+import { useDialog } from "@/lib/useDialog";
 import { trackEvent } from "@/lib/meta/pixel";
 import { getProduct } from "@/lib/products";
 
@@ -37,6 +38,8 @@ export default function CartDrawer() {
   const lang = useLang();
   const t = T[lang];
 
+  const box = useDialog(hydrated && cart.isOpen, cart.close);
+
   if (!hydrated || !cart.isOpen) return null;
 
   const totals = cartTotals(cart.items);
@@ -65,10 +68,11 @@ export default function CartDrawer() {
     <div className="fixed inset-0 z-50 flex justify-end">
       <button
         aria-label="Close cart overlay"
+        tabIndex={-1}
         onClick={cart.close}
         className="absolute inset-0 bg-black/70"
       />
-      <div className="relative flex h-full w-full max-w-md flex-col bg-ink text-white">
+      <div ref={box} role="dialog" aria-modal="true" aria-label={t.title} tabIndex={-1} className="relative flex h-full w-full max-w-md flex-col bg-ink text-white outline-none">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <h2 className="font-stencil text-xl uppercase">{t.title}</h2>
           <button onClick={cart.close} className="text-xs font-semibold uppercase tracking-widest hover:text-accent">

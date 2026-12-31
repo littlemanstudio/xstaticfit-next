@@ -28,6 +28,7 @@ export default function SmoothScroll() {
       if (!target) return;
       e.preventDefault();
       lenis.scrollTo(target as HTMLElement, { offset: -96, duration: 1.4 });
+      (target as HTMLElement).focus({ preventScroll: true });
     }
     document.addEventListener("click", handleClick);
 

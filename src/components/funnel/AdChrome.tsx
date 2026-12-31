@@ -1,5 +1,6 @@
 "use client";
 
+import SkipLink from "@/components/SkipLink";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -30,6 +31,7 @@ export default function AdChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <SkipLink />
       <header className="sticky top-0 z-30 border-b border-white/10 bg-ink">
         <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6">
           <span className="flex items-center gap-2" aria-label={ui.homeAria}>
@@ -63,7 +65,7 @@ export default function AdChrome({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <CartDrawer />
-      <main className="flex-1">{children}</main>
+      <main id="contenido" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <footer className="border-t border-white/10 px-4 py-8 pb-24 text-center sm:px-6 md:pb-8">
         <ul className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-white/60">
           {ui.footer.map((l) => (
@@ -74,7 +76,11 @@ export default function AdChrome({ children }: { children: React.ReactNode }) {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-white/40">© Xstatic Fit</p>
+        <p className="mt-2 text-xs text-white/60">
+          {lang === "es" ? "Si algo de esta tienda no te funciona con lector de pantalla, teclado o letra grande, escribe a " : "If any part of this store does not work with your screen reader, keyboard or larger text, write to "}
+          <a href="mailto:contact@xstaticfit.com" className="underline underline-offset-4 hover:text-white">contact@xstaticfit.com</a>.
+        </p>
+        <p className="mt-2 text-[11px] text-white/60">© Xstatic Fit</p>
       </footer>
       <MetaPixel />
     </>

@@ -96,7 +96,7 @@ export default function Hero() {
         <span className="text-[10px] uppercase tracking-[0.3em] text-white/60">Scroll</span>
         <motion.span
           animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 1.6, repeat: 2, ease: "easeInOut" }}
           className="h-8 w-px bg-white/30"
         />
       </motion.div>
